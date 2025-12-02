@@ -717,17 +717,23 @@ async def get_file_tree(request: Request, payload: CheckIDRequest):
                     filtered_tree = []
                     
                     for item in data.get('tree', []):
+                        # Use raw URL for files (blob -> raw), html URL for folders/trees
+                        if item['type'] == 'blob':  # file
+                            download_url = f"https://raw.githubusercontent.com/{github_info['owner']}/{github_info['repo']}/{github_info['branch']}/{item['path']}"
+                        else:  # tree (folder)
+                            download_url = f"https://github.com/{github_info['owner']}/{github_info['repo']}/tree/{github_info['branch']}/{item['path']}"
+                        
                         if path_prefix and item['path'].startswith(path_prefix):
                             filtered_tree.append({
                                 "path": item['path'],
                                 "type": item['type'],
-                                "url": f"https://github.com/{github_info['owner']}/{github_info['repo']}/blob/{github_info['branch']}/{item['path']}"
+                                "url": download_url
                             })
                         elif not path_prefix:
                             filtered_tree.append({
                                 "path": item['path'],
                                 "type": item['type'],
-                                "url": f"https://github.com/{github_info['owner']}/{github_info['repo']}/blob/{github_info['branch']}/{item['path']}"
+                                "url": download_url
                             })
                     
                     return {
@@ -754,11 +760,17 @@ async def get_file_tree(request: Request, payload: CheckIDRequest):
                 
                 if isinstance(data, list):
                     for item in data:
+                        # Use raw download URL for files, html_url for folders
+                        if item['type'] == 'file':
+                            download_url = item['download_url']
+                        else:
+                            download_url = item['html_url']
+                        
                         tree.append({
                             "name": item['name'],
                             "path": item['path'],
                             "type": item['type'],
-                            "url": item['html_url']
+                            "url": download_url
                         })
                 
                 return {
