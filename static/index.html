@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Drive Checker</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 Drive & GitHub Checker</h1>
+            <p class="subtitle">Check files in default repos or enter full URLs - No login required!</p>
+            <p class="default-repo">📦 Default GitHub: <code>Naman-Bhalla/easy_tasks_data_files</code></p>
+        </header>
+
+        <main>
+            <!-- Single ID Check Section -->
+            <section class="check-section">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="driveInput" 
+                        placeholder="Enter file/folder ID (e.g., 2ac01724-77a1-4edc-980f-5f39ef38e7d7)..."
+                        aria-label="File ID"
+                    >
+                    <button id="checkBtn" class="btn btn-primary">
+                        <span class="btn-text">Check</span>
+                        <span class="loader" style="display: none;"></span>
+                    </button>
+                </div>
+                
+                <!-- Optional: Custom repo/folder -->
+                <details class="custom-location">
+                    <summary>⚙️ Use Different Repository/Folder (Optional)</summary>
+                    <div class="custom-inputs">
+                        <input 
+                            type="text" 
+                            id="customGithubRepo" 
+                            placeholder="Custom GitHub repo (e.g., owner/repo)"
+                            aria-label="Custom GitHub repo"
+                        >
+                        <input 
+                            type="text" 
+                            id="customDriveFolder" 
+                            placeholder="Custom Drive folder ID"
+                            aria-label="Custom Drive folder"
+                        >
+                    </div>
+                </details>
+                
+                <p class="help-text">
+                    💡 <strong>Just enter the ID</strong> - we'll check it automatically in default locations
+                </p>
+            </section>
+
+            <!-- Results Section -->
+            <section id="resultsSection" class="results-section" style="display: none;">
+                <div class="results-header">
+                    <h2>Results</h2>
+                    <button id="copyBtn" class="btn btn-secondary">
+                        <span>📋 Copy Link</span>
+                    </button>
+                </div>
+                
+                <div id="resultsContent" class="results-content">
+                    <!-- Results will be populated here -->
+                </div>
+            </section>
+
+            <!-- Bulk Check Section -->
+            <section class="bulk-section">
+                <details>
+                    <summary>
+                        <h3>📦 Bulk Check (Advanced)</h3>
+                    </summary>
+                    <div class="bulk-content">
+                        <textarea 
+                            id="bulkInput" 
+                            placeholder="Enter multiple Drive IDs or URLs (one per line)..."
+                            rows="6"
+                            aria-label="Bulk Drive IDs or URLs"
+                        ></textarea>
+                        <button id="bulkCheckBtn" class="btn btn-primary">
+                            <span class="btn-text">Check All</span>
+                            <span class="loader" style="display: none;"></span>
+                        </button>
+                        <div id="bulkResults" class="bulk-results"></div>
+                    </div>
+                </details>
+            </section>
+
+            <!-- File Tree Section -->
+            <section class="tree-section">
+                <details>
+                    <summary>
+                        <h3>🌳 File Tree Explorer</h3>
+                    </summary>
+                    <div class="tree-content">
+                        <div class="input-group">
+                            <input 
+                                type="text" 
+                                id="treeInput" 
+                                placeholder="Enter folder ID or URL to explore..."
+                                aria-label="Folder ID for tree"
+                            >
+                            <button id="treeBtn" class="btn btn-primary">
+                                <span class="btn-text">Explore</span>
+                                <span class="loader" style="display: none;"></span>
+                            </button>
+                        </div>
+                        <div id="treeResults" class="tree-results"></div>
+                    </div>
+                </details>
+            </section>
+        </main>
+
+        <footer>
+            <p>
+                ⚙️ <strong>Google Drive:</strong> Uses Service Account (no login). 
+                <a href="SERVICE_ACCOUNT_SETUP.md" target="_blank" style="color: #667eea; text-decoration: none; font-weight: 600;">📖 Setup Guide</a><br>
+                🔓 <strong>GitHub:</strong> Works with public repositories instantly.
+            </p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
