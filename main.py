@@ -717,9 +717,10 @@ async def get_file_tree(request: Request, payload: CheckIDRequest):
                     filtered_tree = []
                     
                     for item in data.get('tree', []):
-                        # Use raw URL for files (blob -> raw), html URL for folders/trees
+                        # Use GitHub's media download URL for files (handles LFS properly)
                         if item['type'] == 'blob':  # file
-                            download_url = f"https://raw.githubusercontent.com/{github_info['owner']}/{github_info['repo']}/{github_info['branch']}/{item['path']}"
+                            # Use GitHub's download endpoint which handles LFS files correctly
+                            download_url = f"https://github.com/{github_info['owner']}/{github_info['repo']}/raw/{github_info['branch']}/{item['path']}"
                         else:  # tree (folder)
                             download_url = f"https://github.com/{github_info['owner']}/{github_info['repo']}/tree/{github_info['branch']}/{item['path']}"
                         
