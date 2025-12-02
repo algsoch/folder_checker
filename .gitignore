@@ -34,7 +34,7 @@ service-account.json
 *service_account*.json
 service_account_single_line.txt
 credentials.json
-
+DEPLOY_NOW.MD
 # IDE
 .vscode/
 .idea/

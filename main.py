@@ -16,7 +16,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
@@ -761,9 +761,10 @@ async def get_file_tree(request: Request, payload: CheckIDRequest):
                 
                 if isinstance(data, list):
                     for item in data:
-                        # Use raw download URL for files, html_url for folders
+                        # Use GitHub's /raw/ URL format for files (handles LFS properly)
                         if item['type'] == 'file':
-                            download_url = item['download_url']
+                            # Construct URL using /raw/ path which handles LFS files correctly
+                            download_url = f"https://github.com/{DEFAULT_GITHUB_REPO['owner']}/{DEFAULT_GITHUB_REPO['repo']}/raw/{DEFAULT_GITHUB_REPO['branch']}/{item['path']}"
                         else:
                             download_url = item['html_url']
                         
@@ -806,6 +807,37 @@ async def get_file_tree(request: Request, payload: CheckIDRequest):
             raise HTTPException(status_code=500, detail=f"Error getting Drive tree: {str(e)}")
     
     raise HTTPException(status_code=400, detail="Unable to fetch file tree")
+
+@app.get("/api/download")
+@limiter.limit("10/minute")
+async def download_file(request: Request, url: str):
+    """
+    Proxy download endpoint to force file downloads (handles cross-origin issues)
+    """
+    try:
+        # Fetch the file from GitHub (follow redirects for LFS)
+        response = requests.get(url, stream=True, timeout=30, allow_redirects=True)
+        
+        if response.status_code == 200:
+            # Extract filename from URL
+            filename = url.split('/')[-1]
+            
+            # Get content type from response or default to octet-stream
+            content_type = response.headers.get('content-type', 'application/octet-stream')
+            
+            # Return the file with proper headers to force download
+            # Don't set Content-Length as it may differ after LFS redirects
+            return StreamingResponse(
+                response.iter_content(chunk_size=8192),
+                media_type=content_type,
+                headers={
+                    "Content-Disposition": f"attachment; filename={filename}"
+                }
+            )
+        else:
+            raise HTTPException(status_code=404, detail="File not found")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error downloading file: {str(e)}")
 
 # Mount static files
 app.mount("/static", StaticFiles(directory="static"), name="static")

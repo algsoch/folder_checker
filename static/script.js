@@ -479,7 +479,7 @@ function displayFileTree(data) {
                         ${item.path ? `<span style="font-size: 0.85em; color: #7f8c8d;">📂 ${item.path}</span>` : ''}
                     </div>
                 </div>
-                <a href="${item.url}" target="_blank" rel="noopener noreferrer" style="
+                <a href="${item.type === 'file' ? `/api/download?url=${encodeURIComponent(item.url)}` : item.url}" ${item.type === 'file' ? '' : 'target="_blank" rel="noopener noreferrer"'} style="
                     padding: 12px 24px;
                     text-decoration: none;
                     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -590,7 +590,7 @@ function renderFileTree(data) {
                         ${item.path ? `<div style="font-size: 0.85em; color: #7f8c8d; margin-top: 4px;">${item.path}</div>` : ''}
                     </div>
                 </div>
-                <a href="${item.url}" target="_blank" rel="noopener noreferrer" style="
+                <a href="${item.type === 'file' ? `/api/download?url=${encodeURIComponent(item.url)}` : item.url}" ${item.type === 'file' ? '' : 'target="_blank" rel="noopener noreferrer"'} style="
                     padding: 10px 20px;
                     text-decoration: none;
                     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
